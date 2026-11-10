@@ -1,0 +1,26 @@
+name: DivineDailies
+version: '${version}'
+main: dev.xpchurch.divinedailies.DivineDailiesPlugin
+api-version: '26.3'
+description: XP Church's Divine Dailies checklist, verse of the day and reminders.
+authors: [XP Church]
+website: https://xpchurch.com
+softdepend: [floodgate]
+# /dailies is registered with Paper's Brigadier API in onEnable, not here.
+
+permissions:
+  divinedailies.use:
+    description: Use /dailies, the menus, the verse and reminders.
+    default: true
+  divinedailies.mod:
+    description: Staff tools - view a player's dailies, check/uncheck one habit, turn off their reminders.
+    default: op
+  divinedailies.admin:
+    description: Everything in divinedailies.mod, plus reset a player's lists or settings, and /dailies reload.
+    default: op
+    children:
+      # Required: on XP Church, council (admin) doesn't inherit moderator (mod) in LuckPerms.
+      divinedailies.mod: true
+  divinedailies.announce.receive:
+    description: See completion announcements when announce.mode is "permission".
+    default: true

@@ -1,0 +1,46 @@
+# Divine Dailies - server settings. /dailies reload applies changes.
+# Player progress lives in plugins/DivineDailies/players/<uuid>.yml.
+
+# All reset times use this timezone, not the host clock (the host runs on UTC).
+# Default: midnight Pacific, all year (follows daylight saving).
+timezone: America/Los_Angeles
+# Added after times players see, e.g. "next reminder at 9:52 PM PT". Empty = no label.
+time-label: PT
+
+announce:
+  # broadcast = everyone online sees it | permission = only players with
+  # divinedailies.announce.receive | off = never announce
+  mode: broadcast
+  # MiniMessage. <player> is the player's display name. Shown as a line spoken by the player,
+  # but sent by the server (not as the player's own chat).
+  daily: "<white><player>: <green>[XP Church] I finished all my Divine Dailies!"
+  weekly: "<white><player>: <green>[XP Church] I finished all my Divine Weeklies!"
+
+join:
+  # Ticks (20 = 1 second) to wait after join before opening the checklist. Bedrock players
+  # (Geyser) need a moment before a menu can open.
+  open-delay-ticks: 40
+  # Players who turned "Open on join" off get this one-line hint instead. Empty = no hint.
+  hint: "Loaded. Type /dailies to open your checklist."
+
+reminders:
+  # A due reminder waits until the player hasn't taken or dealt damage for this long.
+  combat-cooldown-seconds: 10
+  # ...and until they've moved, looked around, chatted, clicked or run a command in this long.
+  afk-seconds: 300
+  # Sound when the pop-up opens (players can turn it off). Empty = never play a sound.
+  sound: block.note_block.chime
+  sound-volume: 1.0
+  sound-pitch: 1.0
+
+ui:
+  # Marks in front of habit names. If Bedrock players see boxes instead, use "[X]" and "[ ]".
+  checked-mark: "✔"
+  unchecked-mark: "○"
+
+staff:
+  # Told to an online player when a mod or admin changes their dailies. Empty = say nothing.
+  notify-player: "A staff member updated your Divine Dailies."
+
+links:
+  church: https://xpchurch.com

@@ -1,0 +1,15 @@
+.gradle/
+build/
+run/
+out/
+.idea/
+*.iml
+.env
+tools/.cache/
+tools/node_modules/
+.tmp/
+.git-worktrees/
+# Clairvoyance app state (per machine); docs, memory and staff notes are tracked
+.clairvoyance/editor-session.json
+.clairvoyance/ui-state.json
+.clairvoyance/workspace-session.json
