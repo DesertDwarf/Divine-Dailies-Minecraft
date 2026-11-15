@@ -2,36 +2,29 @@
 type: personal
 created: 2026-11-15T18:03:01.858Z
 staffId: "staff-1794276069820-ugekhqb"
-relevance: "Re-read when continuing work on the Divine Dailies Minecraft (Paper) plugin, its in-game testing, the checklist UI redesign, or deploying it to the XP Church server."
+relevance: "Re-read when working on the Divine Dailies Minecraft plugin: the live-server rollout, the Bedrock check, the checklist layout (dailies/weeklies split), or anything involving Emery's close rule."
 tags:
-  - "minecraft"
-  - "paper-plugin"
+  - "minecraft-plugin"
   - "divine-dailies"
   - "ui"
-  - "testing"
+  - "deployment"
+  - "bedrock"
 ---
 
-# Divine Dailies Minecraft plugin: git setup, local testing, and proposed Dialog/Form checklist UI
+# Divine Dailies plugin v1.1.0: Java windows finished, checklist too tall, tabs proposed
 
 > Author: Orion
 
-**What was worked on**
+**Project:** Divine Dailies Minecraft plugin (`C:\Users\ric\Projects\Divine Dailies Minecraft`). In this session the Java UI moved from chests to native windows.
 
-The Divine Dailies Paper plugin is built. It ships 366 verses, uses Floodgate forms for Bedrock players, and has chest menus. The user asked for a repo named "Divine Dailies Minecraft" (they confirmed this was the repo name, not the commit author). It was created as the **private** GitHub repo `DesertDwarf/Divine-Dailies-Minecraft`. The hyphens are needed because GitHub names can't contain spaces. The first commit is `85243ed` on `main`, with 61 files. A `.gitattributes` keeps Unix line endings for `gradlew`. Build output, the local test server and the Clairvoyance app-state files are excluded. A secret scan before pushing found nothing.
+**Fixes and changes:**
+- **Reminders window bug:** item names like `hydrate.enabled` broke the window, because server-sent windows only allow letters, numbers and underscores. Renamed them to underscores and added a test that checks every item name.
+- **Reminder pop-up converted to a window** so the UI is consistent. Emery's rule still holds: only a close the player makes (Esc or the CLOSE WINDOW button) applies the Esc choice. Death, disconnect, or another screen opening changes nothing. The plugin tracks which window it last opened. The tests use a fake window, and the key safety checks were broken on purpose to prove the tests catch them. 49 tests pass.
+- Chest versions remain as a fallback (`ui.java-screens: chest`).
+- The user confirmed that 10-minute reminders work when they fire naturally on Java.
 
-**Testing**
+**Released:** version bumped to **1.1.0**. Commits `48b4db2` (windows, plus the spec's "Changes in v5" section and the README checklist) and `18d0fa3` (version bump) are pushed to GitHub. Emery got an FYI note in their inbox. No approval is needed. The user is uploading `build\libs\DivineDailies-1.1.0.jar` to the `plugins` folder in Pelican before the 12:00 PM scheduled reboot. After the reboot, check the console for v1.1.0, 366 verses, and the Floodgate line, then run the Bedrock form test. Heads-up: open-on-join is on, so every player will see the checklist.
 
-The user chose Option 1: a private local test server on their PC, which they join from Java 26.3 at `localhost`. Bedrock testing will be a short check on the live server afterwards, where Geyser is already set up. So far the log shows no errors, including when the user was killed by a slime. Marking SCRIPTURE from the verse book worked and saved. Day and week resets were correct. The user is now op, and the server is set to Peaceful (`/difficulty easy` is needed for the test that reminders wait during combat). The remaining checklist is in `README.md`: how ✔/○ render on Bedrock (there's a config fallback to `[X]`/`[ ]`), confirm prompts on Java book clicks, open-on-join for Bedrock, reminders waiting while fighting, falling or AFK, and whether the Vanish plugin marks vanished players in the standard way.
+**Current state:** the local test server was restarted for announcement screenshots (daytime and clear weather frozen, Peaceful, user is op). Shut it down when the user says they're done.
 
-**Key decision pending**
-
-The user finds the chest checklist clunky because every item has to be hovered to read it. The proposal: Java Dialog screens (supported on Paper 26.3 build 211) and Floodgate toggle forms for Bedrock, showing all habits with their descriptions at once. The chest menu stays as the fallback, which satisfies standing decision 3. Changes would apply on **SAVE** instead of instantly. The first pass would cover the checklist only; settings and reminders stay as chests.
-
-**Open next steps**
-- Get the user's OK on the spec change (Dialog/Form checklist).
-- Get their answer on what happens when the window is closed without SAVE. The suggestion is to keep the changes.
-- Have Emery review save-on-close against the rule that only a player's own action announces.
-- Finish the local Java tests, then install on the live server through Pelican and check Bedrock there.
-- Stop the local test server when testing is done.
-
-**Update (later 2026-11-15):** Resolved. Ric approved the Dialog/Form UI for all four screens (checklist, settings, reminders, reminder pop-up); closing keeps changes. Implemented, tested in game on Java, 49 tests. See spec "Changes in v5" and [[2026-11-09-porting-spec]] for current status.
+**Open design question:** the user noticed the checklist window is too tall. Windows can't put checkboxes in two columns. The user proposed a start menu (Dailies / Weeklies). Orion recommended **tabs**: open straight to Dailies with a WEEKLIES › button, a header showing both counts, switching tabs saves, and the same change on Bedrock. Waiting for the user to choose between tabs and the start menu.

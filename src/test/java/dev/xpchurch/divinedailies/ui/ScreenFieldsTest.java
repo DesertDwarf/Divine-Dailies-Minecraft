@@ -1,5 +1,6 @@
 package dev.xpchurch.divinedailies.ui;
 
+import dev.xpchurch.divinedailies.model.Group;
 import dev.xpchurch.divinedailies.model.PlayerData;
 import dev.xpchurch.divinedailies.ui.form.Field;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,8 @@ class ScreenFieldsTest {
         PlayerData data = new PlayerData();
         data.dayKey = "2026-11-15";
         data.weekKey = "2026-11-14";
-        assertValidKeys(new ArrayList<>(ChecklistDialog.fields(data)));
+        for (Group tab : Group.values()) {
+            assertValidKeys(new ArrayList<>(ChecklistDialog.fields(data, tab)));
+        }
     }
 }

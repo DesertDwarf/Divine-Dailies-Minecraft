@@ -13,7 +13,7 @@ Chest menus made players hover over each item to read it ("clunky"). Every scree
 
 | Screen | Java | Bedrock (Floodgate) | Fallback |
 |---|---|---|---|
-| Checklist | Dialog: one checkbox per habit, title + description | SimpleForm: one button per habit (description on a 2nd line); a tap toggles at once | chest (§6.1) |
+| Checklist | Dialog: one checkbox per habit, title + description. **Tabs** (Ric): opens on DAILIES, a WEEKLIES › button switches (both lists together were too tall); switching keeps changes | SimpleForm: one button per habit (description on a 2nd line); a tap toggles at once; same tabs | chest (§6.1) |
 | Settings | Dialog: toggles, reset times as text boxes ("4:00 am"), weekday dropdown | CustomForm, Submit to save | chest (§6.3) |
 | Reminders | Dialog: per-reminder on / interval dropdown / two toggles; close-wording dropdown; sound; TEST REMINDER button | CustomForm (TEST REMINDER is a "show after saving" toggle) | chest (§6.4) |
 | Reminder pop-up | Dialog: a row of CLOSE / SNOOZE 10 MIN / DONE FOR TODAY per reminder, plus CLOSE WINDOW | SimpleForm (unchanged) | chest (§6.5) |

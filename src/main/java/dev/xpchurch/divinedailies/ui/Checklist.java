@@ -23,20 +23,25 @@ import java.util.List;
 public final class Checklist {
     private Checklist() {}
 
+    /** Opens on the dailies tab, the list people check every day. */
     public static void open(DivineDailiesPlugin plugin, Player player) {
+        open(plugin, player, Group.DAILY);
+    }
+
+    public static void open(DivineDailiesPlugin plugin, Player player, Group tab) {
         PlayerData data = plugin.data().get(player);
         if (data == null) return;
         plugin.checklist().ensurePeriods(player, data);
         if (plugin.bedrock().isBedrock(player)) {
-            openForm(plugin, player);
+            openForm(plugin, player, tab);
         } else if (plugin.config().javaDialogs()) {
-            ChecklistDialog.open(plugin, player, data);
+            ChecklistDialog.open(plugin, player, data, tab);
         } else {
             new ChecklistMenu(plugin, player).open();
         }
     }
 
-    private static void openForm(DivineDailiesPlugin plugin, Player player) {
+    private static void openForm(DivineDailiesPlugin plugin, Player player, Group tab) {
         PlayerData data = plugin.data().get(player);
         if (data == null) return;
         Session s = plugin.activity().session(player);
@@ -44,23 +49,24 @@ public final class Checklist {
         List<Runnable> actions = new ArrayList<>();
         String dayKey = data.dayKey;
         String weekKey = data.weekKey;
-        for (Group group : Group.values()) {
-            for (Habits.Habit habit : Habits.of(group)) {
-                boolean checked = data.isChecked(group, habit.id());
-                buttons.add((checked ? "[X] " : "[  ] ") + habit.title() + "\n" + habit.description());
-                actions.add(() -> {
-                    PlayerData current = plugin.data().get(player);
-                    if (current == null) return;
-                    plugin.checklist().ensurePeriods(player, current);
-                    String period = group == Group.DAILY ? dayKey : weekKey;
-                    // A reset passed while the form was up: that tap was for a list that's gone.
-                    if (period.equals(current.periodKey(group))) {
-                        plugin.checklist().setHabit(player, current, group, habit.id(), !current.isChecked(group, habit.id()));
-                    }
-                    openForm(plugin, player);
-                });
-            }
+        for (Habits.Habit habit : Habits.of(tab)) {
+            boolean checked = data.isChecked(tab, habit.id());
+            buttons.add((checked ? "[X] " : "[  ] ") + habit.title() + "\n" + habit.description());
+            actions.add(() -> {
+                PlayerData current = plugin.data().get(player);
+                if (current == null) return;
+                plugin.checklist().ensurePeriods(player, current);
+                String period = tab == Group.DAILY ? dayKey : weekKey;
+                // A reset passed while the form was up: that tap was for a list that's gone.
+                if (period.equals(current.periodKey(tab))) {
+                    plugin.checklist().setHabit(player, current, tab, habit.id(), !current.isChecked(tab, habit.id()));
+                }
+                openForm(plugin, player, tab);
+            });
         }
+        Group other = tab == Group.DAILY ? Group.WEEKLY : Group.DAILY;
+        buttons.add(tab == Group.DAILY ? "WEEKLIES >" : "< DAILIES");
+        actions.add(() -> openForm(plugin, player, other));
         buttons.add("VERSE OF THE DAY");
         actions.add(() -> plugin.verses().open(player, 0));
         buttons.add("SETTINGS");

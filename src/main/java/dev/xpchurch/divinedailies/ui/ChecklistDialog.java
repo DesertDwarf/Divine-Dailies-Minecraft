@@ -28,10 +28,14 @@ final class ChecklistDialog {
 
     private record Shown(Group group, String habitId, String key, boolean wasChecked) {}
 
-    static void open(DivineDailiesPlugin plugin, Player player, PlayerData data) {
+    /**
+     * One tab at a time (Ric, 2026-11-15: both lists together were too tall). Opens on dailies;
+     * the other list is one button away, and switching keeps the changes, like SAVE.
+     */
+    static void open(DivineDailiesPlugin plugin, Player player, PlayerData data, Group tab) {
         String dayKey = data.dayKey;
         String weekKey = data.weekKey;
-        List<Field> fields = fields(data);
+        List<Field> fields = fields(data, tab);
         List<Shown> shown = new ArrayList<>();
         for (Field field : fields) {
             String[] parts = field.key().split("_", 2);
@@ -40,26 +44,30 @@ final class ChecklistDialog {
         }
         Component body = Component.text()
                 .append(Component.text("CHANGE YOUR HABITS, CHANGE YOUR LIFE.", NamedTextColor.GRAY)).appendNewline()
+                .appendNewline()
+                .append(Component.text(tab == Group.DAILY ? "DAILIES" : "WEEKLIES", NamedTextColor.GREEN, TextDecoration.BOLD))
+                .appendNewline()
                 .append(Component.text("Dailies " + data.countChecked(Group.DAILY) + "/" + Habits.DAILY.size()
                         + "  ·  Weeklies " + data.countChecked(Group.WEEKLY) + "/" + Habits.WEEKLY.size(), NamedTextColor.WHITE))
                 .appendNewline()
                 .append(Component.text("Closing this window keeps your changes.", NamedTextColor.DARK_GRAY))
                 .build();
+        Group other = tab == Group.DAILY ? Group.WEEKLY : Group.DAILY;
+        String switchLabel = tab == Group.DAILY ? "WEEKLIES ›" : "‹ DAILIES";
         FormDialog.open(plugin, player, "DIVINE DAILIES", body, fields,
                 (p, values) -> apply(plugin, p, values, dayKey, weekKey, shown),
                 List.of(new FormDialog.Button("SAVE", null),
+                        new FormDialog.Button(switchLabel, p -> Checklist.open(plugin, p, other)),
                         new FormDialog.Button("VERSE OF THE DAY", p -> plugin.verses().open(p, 0)),
                         new FormDialog.Button("SETTINGS", p -> Screens.settings(plugin, p)),
                         new FormDialog.Button("REMINDERS", p -> Screens.reminders(plugin, p))));
     }
 
-    /** One checkbox per habit, keyed "daily_prayer", "weekly_service", ... */
-    static List<Field> fields(PlayerData data) {
+    /** One checkbox per habit in the tab, keyed "daily_prayer", "weekly_service", ... */
+    static List<Field> fields(PlayerData data, Group tab) {
         List<Field> fields = new ArrayList<>();
-        for (Group group : Group.values()) {
-            for (Habits.Habit habit : Habits.of(group)) {
-                fields.add(new Field.Toggle(group.key + "_" + habit.id(), label(habit), data.isChecked(group, habit.id())));
-            }
+        for (Habits.Habit habit : Habits.of(tab)) {
+            fields.add(new Field.Toggle(tab.key + "_" + habit.id(), label(habit), data.isChecked(tab, habit.id())));
         }
         return fields;
     }

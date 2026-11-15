@@ -7,7 +7,7 @@ XP Church's Divine Dailies WoW addon, ported to a Paper plugin: the daily and we
 Needs Java 25. The Gradle wrapper downloads everything else.
 
 ```
-./gradlew build          # jar: build/libs/DivineDailies-1.1.0.jar, runs all tests
+./gradlew build          # jar: build/libs/DivineDailies-1.1.1.jar, runs all tests
 ./gradlew runServer      # local Paper 26.3 test server in ./run
 node --test tools/build-verses.test.mjs
 ```
@@ -21,7 +21,7 @@ node tools/build-verses.mjs --from-addon "<addon folder>/Verses.lua"
 ## Install on the server (Pelican)
 
 1. Stop the server.
-2. Upload `DivineDailies-1.1.0.jar` to `plugins/`.
+2. Upload `DivineDailies-1.1.1.jar` to `plugins/`.
 3. Start the server. The console should show `Loaded 366 verses` and `Floodgate forms for Bedrock players`.
 4. Permissions are already set up in LuckPerms (moderator → `divinedailies.mod`, council → `divinedailies.admin`).
 
