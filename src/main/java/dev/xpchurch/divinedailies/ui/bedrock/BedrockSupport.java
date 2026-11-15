@@ -1,10 +1,12 @@
 package dev.xpchurch.divinedailies.ui.bedrock;
 
+import dev.xpchurch.divinedailies.ui.form.Field;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
@@ -23,6 +25,13 @@ public interface BedrockSupport {
      */
     void showButtons(Player player, String title, String content, List<String> buttons,
                      IntConsumer onPick, Runnable onDismissed);
+
+    /**
+     * Shows a settings-style form (toggles, dropdowns, text boxes). Bedrock sends values only
+     * when the player presses Submit; closing with X sends nothing, so {@code onSubmit} doesn't
+     * run and nothing changes. That's a Bedrock limit the server can't work around.
+     */
+    void showForm(Player player, String title, String body, List<Field> fields, Consumer<Field.Values> onSubmit);
 
     static BedrockSupport create(Plugin plugin) {
         if (Bukkit.getPluginManager().isPluginEnabled("floodgate")) {
@@ -47,6 +56,11 @@ public interface BedrockSupport {
         @Override
         public void showButtons(Player player, String title, String content, List<String> buttons,
                                 IntConsumer onPick, Runnable onDismissed) {
+            throw new IllegalStateException("No Floodgate");
+        }
+
+        @Override
+        public void showForm(Player player, String title, String body, List<Field> fields, Consumer<Field.Values> onSubmit) {
             throw new IllegalStateException("No Floodgate");
         }
     }

@@ -5,6 +5,7 @@ import dev.xpchurch.divinedailies.PluginConfig;
 import dev.xpchurch.divinedailies.model.Group;
 import dev.xpchurch.divinedailies.model.PlayerData;
 import dev.xpchurch.divinedailies.time.PeriodClock;
+import dev.xpchurch.divinedailies.time.TimeText;
 import dev.xpchurch.divinedailies.ui.Menus;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -84,6 +85,15 @@ public final class ChecklistService {
             if (value.asBoolean()) return true;
         }
         return false;
+    }
+
+    /** "Dailies reset at 12:00 AM. Weeklies reset Saturday at 11:59 PM. Pacific Time." */
+    public String scheduleLine(PlayerData data) {
+        PlayerData.Settings s = data.settings;
+        String zone = config().zone().getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.US);
+        return String.format(java.util.Locale.ROOT, "Dailies reset at %s. Weeklies reset %s at %s. %s.",
+                TimeText.formatTime(s.dailyResetMinutes), TimeText.weekdayName(s.weeklyResetDay),
+                TimeText.formatTime(s.weeklyResetMinutes), zone);
     }
 
     /** Changes a reset time, re-dating the open period (see PeriodClock.setReset). */

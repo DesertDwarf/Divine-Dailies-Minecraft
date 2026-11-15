@@ -9,10 +9,9 @@ import dev.xpchurch.divinedailies.DivineDailiesPlugin;
 import dev.xpchurch.divinedailies.model.Group;
 import dev.xpchurch.divinedailies.model.PlayerData;
 import dev.xpchurch.divinedailies.time.TimeText;
-import dev.xpchurch.divinedailies.ui.ChecklistMenu;
+import dev.xpchurch.divinedailies.ui.Checklist;
 import dev.xpchurch.divinedailies.ui.Menus;
-import dev.xpchurch.divinedailies.ui.RemindersMenu;
-import dev.xpchurch.divinedailies.ui.SettingsMenu;
+import dev.xpchurch.divinedailies.ui.Screens;
 import dev.xpchurch.divinedailies.ui.VerseView;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -20,7 +19,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -108,15 +106,15 @@ public final class DailiesCommand {
 
         switch (command) {
             case "hide", "close" -> Menus.closeMenus(player);
-            case "show", "open", "" -> new ChecklistMenu(plugin, player).open();
+            case "show", "open", "" -> Checklist.open(plugin, player);
             case "verse" -> plugin.verses().open(player, 0);
             // Hidden: the verse book's clickable controls.
             case "verse prev" -> plugin.verses().act(player, VerseView.Action.PREVIOUS);
             case "verse next" -> plugin.verses().act(player, VerseView.Action.NEXT);
             case "verse today" -> plugin.verses().act(player, VerseView.Action.TODAY);
             case "verse scripture" -> plugin.verses().act(player, VerseView.Action.SCRIPTURE);
-            case "reminders" -> new RemindersMenu(plugin, player).open();
-            case "settings", "options" -> new SettingsMenu(plugin, player).open();
+            case "reminders" -> Screens.reminders(plugin, player);
+            case "settings", "options" -> Screens.settings(plugin, player);
             case "reset daily" -> {
                 plugin.checklist().resetList(player, data, Group.DAILY);
                 Chat.send(player, "Daily checklist cleared.");
@@ -154,11 +152,7 @@ public final class DailiesCommand {
             Chat.send(player, "Try /dailies reset-time daily 4:00 am, or /dailies reset-time weekly sunday 11:59 pm");
             return;
         }
-        PlayerData.Settings s = data.settings;
-        String zone = plugin.config().zone().getDisplayName(TextStyle.FULL, Locale.US);
-        Chat.send(player, String.format(Locale.ROOT, "Dailies reset at %s. Weeklies reset %s at %s. %s.",
-                TimeText.formatTime(s.dailyResetMinutes), TimeText.weekdayName(s.weeklyResetDay),
-                TimeText.formatTime(s.weeklyResetMinutes), zone));
+        Chat.send(player, plugin.checklist().scheduleLine(data));
     }
 
     private void help(CommandSender sender) {

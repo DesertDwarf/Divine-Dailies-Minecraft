@@ -42,7 +42,7 @@ public final class SettingsMenu extends Menu {
         set(40, Items.label(Material.OAK_SIGN, "Exact minutes: /dailies reset-time",
                 "Announcements: once per list per reset.", "Settings save automatically."));
 
-        set(45, Items.button(Material.ARROW, "BACK"), () -> new ChecklistMenu(plugin, player).open());
+        set(45, Items.button(Material.ARROW, "BACK"), () -> Checklist.open(plugin, player));
         set(49, Items.button(Material.CLOCK, "REMINDERS"), () -> new RemindersMenu(plugin, player).open());
         set(53, Items.button(Material.BARRIER, "DONE"), this::close);
     }

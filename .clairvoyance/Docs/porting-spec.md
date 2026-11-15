@@ -1,11 +1,33 @@
 ---
 relevance: Read before implementing or reviewing any part of the Divine Dailies Paper plugin; the feature-by-feature port spec from the WoW addon (commands, data model, resets, reminders, Bedrock-safe GUIs, verse data, versions).
 tags: [spec, porting, paper, geyser, floodgate, divine-dailies]
-status: APPROVED v4 — Ric approved 2026-11-09; implementation started
+status: APPROVED v4 + v5 UI amendment (Ric, 2026-11-15) — implemented; v5 awaits Emery's review
 author: Orion
 date: 2026-11-09
 ---
 # Divine Dailies → Paper: Porting Spec (v4, approved by Ric 2026-11-09)
+
+## Changes in v5 (Ric, 2026-11-15, after in-game testing)
+
+Chest menus made players hover over each item to read it ("clunky"). Every screen now opens in the best form each platform can show, with all text visible. **Amends standing decision 3** (Java Dialog API "ruled out unless there's a fallback"): the chest menus remain as that fallback.
+
+| Screen | Java | Bedrock (Floodgate) | Fallback |
+|---|---|---|---|
+| Checklist | Dialog: one checkbox per habit, title + description | SimpleForm: one button per habit (description on a 2nd line); a tap toggles at once | chest (§6.1) |
+| Settings | Dialog: toggles, reset times as text boxes ("4:00 am"), weekday dropdown | CustomForm, Submit to save | chest (§6.3) |
+| Reminders | Dialog: per-reminder on / interval dropdown / two toggles; close-wording dropdown; sound; TEST REMINDER button | CustomForm (TEST REMINDER is a "show after saving" toggle) | chest (§6.4) |
+| Reminder pop-up | Dialog: a row of CLOSE / SNOOZE 10 MIN / DONE FOR TODAY per reminder, plus CLOSE WINDOW | SimpleForm (unchanged) | chest (§6.5) |
+
+Rules:
+- **Closing keeps changes** (Ric). Java Dialogs apply on every button and on Esc (the dialog's exit action). Bedrock CustomForms send nothing on X, so settings/reminders on Bedrock save only on Submit; the label says so. That's a Bedrock limit.
+- **Only what the player changed is applied**, compared with what the screen showed when opened, so a staff edit made meanwhile isn't undone. A checklist change for a list that reset while the window was open is dropped (with a chat line).
+- **Reminder pop-up, Emery B1:** Esc / CLOSE WINDOW is the player's own close and applies the Esc choice. The client sends nothing when the dialog is pushed aside, so nothing changes; the reminder tick also treats "another screen open" or death as a non-player close. Every re-send gets a new generation number, and answers from older copies are ignored. Due reminders wait while any other Divine Dailies window is open (assumed open for at most 10 min without an answer).
+- **Reset times typed in a box** use the same parser as `/dailies reset-time`. Unreadable text leaves the time unchanged and says why.
+- Config `ui.java-screens: dialog | chest` (default dialog) puts Java players back on chests, e.g. for clients older than 1.21.6 (Paper can't report a client's version).
+- Dialog input keys must be letters, digits and `_` (Minecraft rejects others and the window doesn't open). Covered by a test.
+- Not changeable from a plugin: dialogs are drawn borderless by the client, and the client adds a ⚠ (server-sent screen) icon to the title.
+
+Tested in game on Java 26.3 (Ric, 2026-11-15): all four screens, closing with Esc, verse-book SCRIPTURE completing the list, weekly and daily announcements, natural 10-minute reminders. Bedrock forms are still untested (live-server check).
 
 ## Changes in v4 (Ric's decisions, 2026-11-09)
 

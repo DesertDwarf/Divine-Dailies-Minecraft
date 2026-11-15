@@ -23,6 +23,7 @@ public record PluginConfig(
         float soundPitch,
         String checkedMark,
         String uncheckedMark,
+        boolean javaDialogs,
         String staffNotify,
         String churchUrl) {
 
@@ -61,6 +62,7 @@ public record PluginConfig(
                 (float) c.getDouble("reminders.sound-pitch", 1.0),
                 c.getString("ui.checked-mark", "✔"),
                 c.getString("ui.unchecked-mark", "○"),
+                !"chest".equalsIgnoreCase(c.getString("ui.java-screens", "dialog")),
                 c.getString("staff.notify-player", ""),
                 c.getString("links.church", "https://xpchurch.com"));
     }

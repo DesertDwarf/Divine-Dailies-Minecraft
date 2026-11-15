@@ -22,6 +22,21 @@ public final class Session {
     public boolean promptFormOpen;
     /** Any other Divine Dailies Bedrock form is on screen (e.g. the verse). */
     public boolean otherFormOpen;
+    /**
+     * The Java reminder dialog is on screen, as far as we know. The server is told when the
+     * player answers or presses Esc, but not when something else closes it, so the reminder tick
+     * also clears this when another screen appears or the player dies.
+     */
+    public boolean promptDialogOpen;
+    /** Bumped every time the reminder dialog is (re)sent; answers from older copies are ignored. */
+    public int promptGeneration;
+    /** When another Divine Dailies Java dialog was opened, or 0 if none is open. */
+    public long otherDialogOpenSince;
+
+    /** Any Divine Dailies form or dialog on screen (inventories are checked separately). */
+    public boolean anyWindowOpen() {
+        return promptFormOpen || otherFormOpen || promptDialogOpen || otherDialogOpenSince > 0;
+    }
 
     public long lastCombatAt;
     // volatile: chat events update it from another thread.

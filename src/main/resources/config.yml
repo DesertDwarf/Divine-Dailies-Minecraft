@@ -34,6 +34,9 @@ reminders:
   sound-pitch: 1.0
 
 ui:
+  # Java players' checklist, settings and reminders screens: dialog = windows with every label
+  # visible (needs a 1.21.6+ client) | chest = inventory-style menus. Bedrock players get forms.
+  java-screens: dialog
   # Marks in front of habit names. If Bedrock players see boxes instead, use "[X]" and "[ ]".
   checked-mark: "✔"
   unchecked-mark: "○"

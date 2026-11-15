@@ -52,6 +52,10 @@ class ReminderCloseTest {
             }
         });
         plugin = MockBukkit.load(DivineDailiesPlugin.class);
+        // MockBukkit can't build Java Dialogs; these tests are about the reminder prompt, so the
+        // join auto-open uses the chest checklist.
+        plugin.getConfig().set("ui.java-screens", "chest");
+        plugin.reloadAfterConfigEdit();
         player = new PlayerMock(server, "Tester", UUID.randomUUID()) {
             @Override
             public boolean isInLava() {

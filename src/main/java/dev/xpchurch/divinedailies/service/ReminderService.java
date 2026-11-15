@@ -10,6 +10,7 @@ import dev.xpchurch.divinedailies.model.Reminders;
 import dev.xpchurch.divinedailies.model.Reminders.ReminderDef;
 import dev.xpchurch.divinedailies.time.TimeText;
 import dev.xpchurch.divinedailies.ui.Menus;
+import dev.xpchurch.divinedailies.ui.ReminderPromptDialog;
 import dev.xpchurch.divinedailies.ui.ReminderPromptMenu;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -84,6 +85,7 @@ public final class ReminderService {
             if (data == null) continue; // still loading: never act on a missing record
             plugin.checklist().ensurePeriods(player, data);
             Session s = session(player);
+            noticeClosedWindows(player, s, now);
             if (s.previewing) continue; // real reminders wait until a test closes
             List<ReminderDef> due = new ArrayList<>();
             for (ReminderDef def : Reminders.ALL) {
@@ -100,6 +102,29 @@ public final class ReminderService {
         }
     }
 
+    /** How long we assume another Divine Dailies dialog is still open with no answer. */
+    private static final long OTHER_DIALOG_ASSUMED_OPEN_MILLIS = 10 * 60_000L;
+
+    /**
+     * Java dialogs tell the server about an Esc or a button, but not about being pushed aside.
+     * If another screen is now open, or the player died, our dialog is gone: a reminder dialog
+     * closed that way changes nothing (Emery B1), and its rows come back later.
+     */
+    void noticeClosedWindows(Player player, Session s, long now) {
+        InventoryType type = player.getOpenInventory().getType();
+        boolean replaced = player.isDead() || (type != InventoryType.CRAFTING && type != InventoryType.CREATIVE);
+        if (replaced) {
+            if (s.promptDialogOpen) {
+                s.promptDialogOpen = false;
+                promptClosed(player, false);
+            }
+            s.otherDialogOpenSince = 0;
+        }
+        if (s.otherDialogOpenSince > 0 && now - s.otherDialogOpenSince > OTHER_DIALOG_ASSUMED_OPEN_MILLIS) {
+            s.otherDialogOpenSince = 0; // left open (or closed in a way we can't see) for a long time
+        }
+    }
+
     /**
      * Minecraft's version of "not in combat, a boss fight or a cinematic": no damage taken or
      * dealt lately, not AFK, not in a state where a screen could get them killed, and no other
@@ -110,8 +135,8 @@ public final class ReminderService {
         if (now - s.lastCombatAt < c.combatCooldownMillis()) return false;
         if (c.afkMillis() > 0 && now - s.lastActivityAt >= c.afkMillis()) return false;
         if (player.isDead() || player.isGliding() || player.isInLava() || player.getFallDistance() > 0f) return false;
-        if (s.promptFormOpen) return true; // rows join the open Bedrock prompt
-        if (s.otherFormOpen) return false;
+        if (s.promptFormOpen || s.promptDialogOpen) return true; // rows join the open prompt
+        if (s.otherFormOpen || s.otherDialogOpenSince > 0) return false;
         InventoryView view = player.getOpenInventory();
         if (Menus.topHolder(view) instanceof ReminderPromptMenu) return true;
         return view.getType() == InventoryType.CRAFTING || view.getType() == InventoryType.CREATIVE;
@@ -124,7 +149,7 @@ public final class ReminderService {
     }
 
     private boolean promptOpen(Player player, Session s) {
-        return s.promptFormOpen || openPrompt(player) != null;
+        return s.promptFormOpen || s.promptDialogOpen || openPrompt(player) != null;
     }
 
     /**
@@ -143,6 +168,11 @@ public final class ReminderService {
 
         if (plugin.bedrock().isBedrock(player)) {
             if (!s.promptFormOpen) sendForm(player, data, s); // else: shown when the form is re-sent
+            if (!open) playSound(player, data);
+            return;
+        }
+        if (plugin.config().javaDialogs()) {
+            sendDialog(player, data, s); // re-sending replaces it; older copies' answers are ignored
             if (!open) playSound(player, data);
             return;
         }
@@ -242,6 +272,44 @@ public final class ReminderService {
     private String clockText(long when) {
         ZonedDateTime time = Instant.ofEpochMilli(when).atZone(plugin.config().zone());
         return plugin.config().withLabel(TimeText.formatTime(time.getHour() * 60 + time.getMinute()));
+    }
+
+    // Java dialog -------------------------------------------------------------------------------
+
+    /** Draws the reminder dialog. Swappable so tests can run without a client. */
+    public interface DialogSender {
+        void send(DivineDailiesPlugin plugin, Player player, PlayerData data, Session session, int generation);
+    }
+
+    private DialogSender dialogSender = ReminderPromptDialog::send;
+
+    /** Tests only: replaces the real dialog with a fake. */
+    public void setDialogSender(DialogSender sender) {
+        this.dialogSender = sender;
+    }
+
+    private void sendDialog(Player player, PlayerData data, Session s) {
+        s.promptGeneration++;
+        s.promptDialogOpen = true;
+        dialogSender.send(plugin, player, data, s, s.promptGeneration);
+    }
+
+    /** A row button in the reminder dialog. The button also closed the dialog. */
+    public void dialogAnswer(Player player, int generation, String key, EscapeAction action) {
+        Session s = session(player);
+        if (!s.promptDialogOpen || generation != s.promptGeneration) return; // an old copy
+        s.promptDialogOpen = false;
+        answerRow(player, key, action);
+        PlayerData data = plugin.data().get(player);
+        if (!s.shown.isEmpty() && data != null) sendDialog(player, data, s); // the remaining rows
+    }
+
+    /** Esc (or the dialog's close button): the player closed it, so the Esc choice applies. */
+    public void dialogExit(Player player, int generation) {
+        Session s = session(player);
+        if (!s.promptDialogOpen || generation != s.promptGeneration) return;
+        s.promptDialogOpen = false;
+        promptClosed(player, true);
     }
 
     // Bedrock form ------------------------------------------------------------------------------

@@ -8,7 +8,7 @@ import dev.xpchurch.divinedailies.service.PlayerDataManager;
 import dev.xpchurch.divinedailies.service.ReminderService;
 import dev.xpchurch.divinedailies.service.VerseService;
 import dev.xpchurch.divinedailies.store.YamlPlayerStore;
-import dev.xpchurch.divinedailies.ui.ChecklistMenu;
+import dev.xpchurch.divinedailies.ui.Checklist;
 import dev.xpchurch.divinedailies.ui.Menu;
 import dev.xpchurch.divinedailies.ui.Menus;
 import dev.xpchurch.divinedailies.ui.VerseView;
@@ -68,7 +68,7 @@ public class DivineDailiesPlugin extends JavaPlugin implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) data.attach(player, record -> ready(player, record, false));
 
         getLogger().info("Timezone " + config.zone() + (bedrock == BedrockSupport.None.INSTANCE
-                ? "; no Floodgate, so everyone gets chest menus." : "; Floodgate forms for Bedrock players."));
+                ? "; no Floodgate, so Bedrock players get chest menus." : "; Floodgate forms for Bedrock players."));
     }
 
     @Override
@@ -87,6 +87,11 @@ public class DivineDailiesPlugin extends JavaPlugin implements Listener {
         String verseSource = loadVerses();
         return "Reloaded the config and verses (" + verseData.dayCount() + " days from " + verseSource
                 + "). Timezone: " + config.zone() + ".";
+    }
+
+    /** Re-reads the in-memory config without loading config.yml from disk. Tests only. */
+    public void reloadAfterConfigEdit() {
+        config = PluginConfig.load(getConfig(), getLogger());
     }
 
     private String loadVerses() {
@@ -124,7 +129,7 @@ public class DivineDailiesPlugin extends JavaPlugin implements Listener {
             if (!player.isOnline() || data.get(player) == null) return;
             if (record.settings.openOnLogin) {
                 // Skipped (not queued) if anything else is open or they're in danger.
-                if (Menus.canOpenNow(player)) new ChecklistMenu(this, player).open();
+                if (Menus.canOpenNow(player) && !activity.session(player).anyWindowOpen()) Checklist.open(this, player);
             } else if (!config.joinHint().isBlank()) {
                 Chat.send(player, config.joinHint());
             }

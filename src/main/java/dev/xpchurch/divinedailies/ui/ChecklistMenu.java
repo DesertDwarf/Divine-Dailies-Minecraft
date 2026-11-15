@@ -27,8 +27,8 @@ public final class ChecklistMenu extends Menu {
         drawGroup(data, Group.WEEKLY, WEEKLY_ROW, "WEEKLIES");
 
         set(46, Items.button(Material.BOOK, "VERSE OF THE DAY"), () -> plugin.verses().open(player, 0));
-        set(48, Items.button(Material.COMPARATOR, "SETTINGS"), () -> new SettingsMenu(plugin, player).open());
-        set(49, Items.button(Material.CLOCK, "REMINDERS"), () -> new RemindersMenu(plugin, player).open());
+        set(48, Items.button(Material.COMPARATOR, "SETTINGS"), () -> Screens.settings(plugin, player));
+        set(49, Items.button(Material.CLOCK, "REMINDERS"), () -> Screens.reminders(plugin, player));
         set(50, Items.button(Material.COMPASS, "xpchurch.com", "XP CHURCH WEBSITE"), () -> {
             close();
             String url = plugin.config().churchUrl();

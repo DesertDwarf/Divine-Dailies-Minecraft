@@ -36,16 +36,22 @@ Settings are in `plugins/DivineDailies/config.yml` (`/dailies reload` applies th
 | `/dailies admin view\|check\|uncheck\|reminders <player> ...` | mods, admins |
 | `/dailies admin reset <player> daily\|weekly`, `admin reset-settings <player>`, `/dailies reload` | admins |
 
-## Manual test checklist (needs real Java and Bedrock clients)
+## Screens
 
-Automated tests cover reset timing (DST included), parsing, storage, announcements, verse paging, and the rule that only a close the player makes counts as Esc. These need a person in game:
+Java players get windows (Minecraft dialogs) with every label visible; Bedrock players get native forms through Floodgate. Chest menus are the fallback: set `ui.java-screens: chest` if a player's Java client is too old for dialogs (needs 1.21.6+). Closing a Java window keeps your changes. On Bedrock, the settings and reminders forms save only when you press Submit.
 
-- [ ] Each menu, on Java and on Bedrock: tapping works, items can't be taken out.
-- [ ] ✔/○ marks show up on Bedrock. If they show as boxes, set `ui.checked-mark: "[X]"` and `ui.unchecked-mark: "[ ]"`.
-- [ ] Verse book on Java: the PREVIOUS / TODAY / NEXT / Mark SCRIPTURE lines are clickable (newer clients may ask to confirm a command from a book).
-- [ ] Verse and reminder forms on Bedrock (Floodgate).
-- [ ] Checklist auto-opens on join for a Bedrock player (adjust `join.open-delay-ticks` if it doesn't).
-- [ ] A reminder waits while you're taking or dealing damage, falling, in lava, AFK, or have a chest open, then shows.
-- [ ] A reminder that comes due while the pop-up is open joins it as a new row.
-- [ ] Completing all 7 dailies announces once. A vanished player doesn't announce. (Confirm the Vanish plugin sets `vanished` metadata.)
-- [ ] Staff tools on an offline player.
+## Manual test checklist
+
+Automated tests (49) cover reset timing (DST included), parsing, storage, announcements, verse paging, screen input names, and the rule that only a close the player makes counts as Esc (chest and dialog pop-ups).
+
+Tested on Java 26.3, 2026-11-15:
+- [x] Checklist, settings and reminders windows; closing with Esc keeps changes
+- [x] Verse book controls, including Mark SCRIPTURE completing the list
+- [x] Daily and weekly announcements, once each
+- [x] Real 10-minute reminders and the reminder window
+
+Still to test (needs Bedrock, on the live server):
+- [ ] Checklist, verse, settings and reminders forms, and the reminder pop-up
+- [ ] Checklist opens on join for a Bedrock player (adjust `join.open-delay-ticks` if not)
+- [ ] A vanished player doesn't announce (confirm the Vanish plugin sets `vanished` metadata)
+- [ ] Staff tools on an offline player
