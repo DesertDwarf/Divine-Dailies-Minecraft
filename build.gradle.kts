@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.xpchurch"
-version = "1.0.0"
+version = "1.1.0"
 
 // The server runs Paper 26.3 build 211 (Justice, 2026-10-22 logs). Compile against that build
 // so we can't accidentally use API added after it.
